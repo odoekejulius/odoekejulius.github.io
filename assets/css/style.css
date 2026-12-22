@@ -640,22 +640,38 @@ p, li, dd, blockquote, figcaption {
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-lg);
     background: var(--surface-elevated);
-    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(-8px) scale(0.985);
-    transform-origin: top;
-    transition: opacity 0.2s ease, transform 0.22s var(--ease-out), visibility 0s linear 0.22s;
+    transform: translate3d(0, -10px, 0) scale(0.975);
+    transform-origin: top right;
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s;
   }
 
   .site-nav.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: none;
-    transition-delay: 0s;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity 0.24s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
   }
+
+  @keyframes nav-item-in {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  .site-nav.is-open > a {
+    animation: nav-item-in 0.32s both cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-nav.is-open > a:nth-child(1) { animation-delay: 0.03s; }
+  .site-nav.is-open > a:nth-child(2) { animation-delay: 0.06s; }
+  .site-nav.is-open > a:nth-child(3) { animation-delay: 0.09s; }
+  .site-nav.is-open > a:nth-child(4) { animation-delay: 0.12s; }
+  .site-nav.is-open > a:nth-child(5) { animation-delay: 0.15s; }
+  .site-nav.is-open > a:nth-child(6) { animation-delay: 0.18s; }
+  .site-nav.is-open > a:nth-child(7) { animation-delay: 0.21s; }
 
   .site-nav a:not(.nav-cta) {
     display: grid;
@@ -725,45 +741,117 @@ p, li, dd, blockquote, figcaption {
     stroke-linejoin: round;
   }
 
+  /* Perfectly centered 3-bar hamburger with two-beat translate -> rotate spring morph */
   .menu-toggle {
-    display: flex;
+    position: relative;
+    display: inline-block;
     width: 40px;
     height: 40px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
+    flex: 0 0 auto;
     padding: 0;
     border: 1px solid var(--line-strong);
     border-radius: 12px;
     background: rgba(var(--rgb-white), 0.045);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s var(--ease-out);
   }
 
-  .menu-toggle:hover,
-  .menu-toggle[aria-expanded="true"] {
+  .menu-toggle:active {
+    transform: scale(0.92);
+  }
+
+  .menu-toggle:hover {
     border-color: var(--line-accent);
     background: rgba(var(--rgb-accent), 0.1);
   }
 
+  .menu-toggle[aria-expanded="true"] {
+    border-color: rgba(var(--rgb-accent), 0.5);
+    background: rgba(var(--rgb-accent), 0.14);
+    box-shadow: 0 0 0 3px rgba(var(--rgb-accent), 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
   .menu-toggle span {
-    width: 17px;
-    height: 2px;
-    border-radius: 2px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 1.8px;
+    margin-top: -0.9px;
+    margin-left: -9px;
+    border-radius: 999px;
     background: var(--text);
-    transition: transform 0.25s var(--ease-out), opacity 0.18s ease, width 0.2s ease;
+    transform-origin: center;
+    will-change: transform, opacity;
+  }
+
+  /* Closing choreography: un-rotate first, then spring apart & restore center bar */
+  .menu-toggle span:nth-child(1) {
+    translate: 0 -5.5px;
+    rotate: 0deg;
+    transition:
+      rotate 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+      translate 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s,
+      background-color 0.22s ease;
   }
 
   .menu-toggle span:nth-child(2) {
-    width: 11px;
-    align-self: flex-end;
-    margin-right: 11px;
+    translate: 0 0;
+    scale: 1 1;
+    opacity: 1;
+    transition:
+      scale 0.26s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s,
+      opacity 0.2s ease 0.12s,
+      background-color 0.22s ease;
   }
 
-  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
-  .menu-toggle[aria-expanded="true"] span:nth-child(2) { width: 17px; margin-right: 0; opacity: 0; }
-  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+  .menu-toggle span:nth-child(3) {
+    translate: 0 5.5px;
+    rotate: 0deg;
+    transition:
+      rotate 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+      translate 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s,
+      background-color 0.22s ease;
+  }
+
+  /* Subtle hover breathing micro-interaction (closed state only) */
+  @media (hover: hover) and (pointer: fine) {
+    .menu-toggle[aria-expanded="false"]:hover span:nth-child(2) {
+      scale: 0.68 1;
+      background: var(--accent);
+      transition: scale 0.22s var(--ease-out), opacity 0.2s ease, background-color 0.2s ease;
+    }
+  }
+
+  /* Opening choreography: collapse to center immediately, then spring-rotate into crisp X */
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+    translate: 0 0;
+    rotate: 45deg;
+    background: var(--accent);
+    transition:
+      translate 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+      rotate 0.34s cubic-bezier(0.34, 1.5, 0.64, 1) 0.13s,
+      background-color 0.2s ease;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    scale: 0 1;
+    opacity: 0;
+    transition:
+      scale 0.16s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.12s ease;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+    translate: 0 0;
+    rotate: -45deg;
+    background: var(--accent);
+    transition:
+      translate 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+      rotate 0.34s cubic-bezier(0.34, 1.5, 0.64, 1) 0.13s,
+      background-color 0.2s ease;
+  }
 }
 
 @media (max-width: 520px) {
