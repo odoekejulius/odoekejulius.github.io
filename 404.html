@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080b12">
+  <meta name="theme-color" content="#080c14">
   <meta name="robots" content="noindex">
   <title>Page not found | Julius Odo-Eke</title>
   <base href="./">
@@ -14,14 +14,22 @@
       document.querySelector("base").href = `/${pathParts.join("/")}${pathParts.length ? "/" : ""}`;
     })();
   </script>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=50">
+  <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=51">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch {}
+  </script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
   <main class="not-found">
     <div class="container">
-      <p class="eyebrow" style="justify-content:center">Error 404</p>
+      <p class="eyebrow">Error 404</p>
       <h1><span class="text-gradient">Page not found.</span></h1>
       <p class="section-intro">There is nothing at this address. Go back to the portfolio.</p>
       <p><a class="button button-primary" href="index.html">Back to the portfolio <span aria-hidden="true">↗</span></a></p>

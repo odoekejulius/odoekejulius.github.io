@@ -80,16 +80,45 @@
 
   window.matchMedia("(min-width: 981px)").addEventListener?.("change", closeMenu);
 
-  const updateScrollState = () => {
-    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+  let scrollableHeight = 0;
+  let scrollTicking = false;
+
+  const measureScrollHeight = () => {
+    scrollableHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  const applyScrollState = () => {
+    scrollTicking = false;
     const scrollProgress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
     header?.classList.toggle("is-scrolled", window.scrollY > 12);
     progress?.style.setProperty("transform", `scaleX(${Math.min(1, Math.max(0, scrollProgress))})`);
   };
 
-  updateScrollState();
+  const updateScrollState = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(applyScrollState);
+  };
+
+  measureScrollHeight();
+  applyScrollState();
   window.addEventListener("scroll", updateScrollState, { passive: true });
-  window.addEventListener("resize", updateScrollState);
+  window.addEventListener("resize", () => {
+    measureScrollHeight();
+    updateScrollState();
+  }, { passive: true });
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      measureScrollHeight();
+      updateScrollState();
+    }).observe(document.body);
+  }
+  document.addEventListener("toggle", () => {
+    window.requestAnimationFrame(() => {
+      measureScrollHeight();
+      updateScrollState();
+    });
+  }, true);
 
   document.querySelectorAll("[data-office-preview]").forEach((preview) => {
     preview.addEventListener("toggle", () => {
@@ -160,6 +189,10 @@
           observer.observe(frameBody);
         }
         frameWindow?.addEventListener("resize", () => scheduleAnalyticsFit(preview), { passive: true });
+      });
+      const explorer = preview.closest("details.analytics-explorer");
+      explorer?.addEventListener("toggle", () => {
+        if (explorer.open) scheduleAnalyticsFit(preview);
       });
     });
     window.syncPreviewTheme = syncPreviewTheme;
@@ -297,16 +330,16 @@
           if (certificateLibrary.open) startRendering();
         });
         if (certificateLibrary.open) startRendering();
-      } else {
-        const checkVisibility = () => {
-          const bounds = preview.getBoundingClientRect();
-          if (bounds.top < window.innerHeight + 300 && bounds.bottom > -300) {
+      } else if ("IntersectionObserver" in window) {
+        const pdfObserver = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
             startRendering();
-            window.removeEventListener("scroll", checkVisibility);
+            pdfObserver.disconnect();
           }
-        };
-        window.addEventListener("scroll", checkVisibility, { passive: true });
-        checkVisibility();
+        }, { rootMargin: "400px 0px" });
+        pdfObserver.observe(preview);
+      } else {
+        startRendering();
       }
     });
   }
@@ -1180,14 +1213,23 @@
     counters.forEach((el) => counterObserver.observe(el));
   }
 
-  // Pointer spotlight on cards (mouse and trackpad only)
+  // Pointer spotlight on cards (mouse and trackpad only, rAF-throttled)
   if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
     document.querySelectorAll(".project-card, .skill-card, .education-card, .mini-project, .stat").forEach((card) => {
       card.classList.add("has-spot");
+      let rafId = 0;
+      let pointerX = 0;
+      let pointerY = 0;
       card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${pointerX - r.left}px`);
+          card.style.setProperty("--my", `${pointerY - r.top}px`);
+        });
       }, { passive: true });
     });
   }
