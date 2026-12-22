@@ -296,6 +296,24 @@ p, li, dd, blockquote, figcaption {
   color: var(--subtle);
 }
 
+@media (max-width: 560px) {
+  .hero-copy > .eyebrow {
+    gap: 2px 8px;
+  }
+  .hero-copy > .eyebrow::after {
+    content: "";
+    flex: 0 0 100%;
+    height: 0;
+    order: 1;
+  }
+  .hero-copy > .eyebrow .eyebrow-dot + .eyebrow-item ~ .eyebrow-item {
+    order: 2;
+  }
+  .hero-copy > .eyebrow .eyebrow-dot + .eyebrow-item + .eyebrow-item::before {
+    display: none;
+  }
+}
+
 .section-heading {
   min-width: 0;
 }
